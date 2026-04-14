@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Telemedicine Chatbot</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .chat-container {
+      width: 350px;
+      height: 520px;
+      background: #1e293b;
+      border-radius: 15px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+    }
+
+    .chat-header {
+      background: white;
+      color: black;
+      padding: 12px;
+      border-radius: 15px 15px 0 0;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid white;
+    }
+
+    .chat-box {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .message {
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 10px;
+      max-width: 75%;
+      white-space: pre-line;
+    }
+
+    .bot {
+      background: #334155;
+      color: white;
+      align-self: flex-start;
+    }
+
+    .user {
+      background: #64748b;
+      color: white;
+      align-self: flex-end;
+    }
+
+    .input-area {
+      display: flex;
+      border-top: 1px solid #444;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      outline: none;
+      background: #1e293b;
+      color: white;
+    }
+
+    button {
+      padding: 10px;
+      background: #334155;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .typing {
+      font-style: italic;
+      opacity: 0.7;
+    }
+
+    .disclaimer {
+      font-size: 10px;
+      color: gray;
+      text-align: center;
+      padding: 5px;
+    }
+  </style>
+</head>
+<body>
+<div class="chat-container">
+  <div class="chat-header">
+  <img src="https://www.image2url.com/r2/default/images/1776143418401-8d1bff3b-f054-4cc3-be84-c466746d4757.jpg" class="avatar">
+  AI Doctor
+  </div>
+
+  <div class="chat-box" id="chatBox"></div>
+
+  <div class="disclaimer">
+    Not a substitute for professional medical advice.
+  </div>
+
+  <div class="input-area">
+    <input type="text" id="userInput" placeholder="Type your message...">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<script>
+let step = 0;
+let age = "";
+let symptom = "";
+let duration = "";
+
+function addMessage(text, className) {
+  let msg = document.createElement("div");
+  msg.classList.add("message", className);
+  msg.innerText = text;
+  document.getElementById("chatBox").appendChild(msg);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function showTyping() {
+  let typing = document.createElement("div");
+  typing.classList.add("message", "bot", "typing");
+  typing.id = "typing";
+  typing.innerText = "Doctor is typing...";
+  document.getElementById("chatBox").appendChild(typing);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function removeTyping() {
+  let typing = document.getElementById("typing");
+  if (typing) typing.remove();
+}
+
+function botReply(text) {
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    addMessage(text, "bot");
+  }, 1000);
+}
+
+function sendMessage() {
+  let input = document.getElementById("userInput").value;
+  if (!input) return;
+
+  addMessage(input, "user");
+  document.getElementById("userInput").value = "";
+  let text = input.toLowerCase();
+
+  if (step === 0) {
+    age = text;
+    botReply("What symptoms are you experiencing?");
+    step++;
+  } 
+  else if (step === 1) {
+    symptom = text;
+    botReply("How long have you had this?");
+    step++;
+  } 
+  else if (step === 2) {
+    duration = text;
+    let reply = "";
+
+    if (symptom.includes("fever")) {
+      reply = "You may have a mild fever.\n✔ Rest & hydration\n✔ Paracetamol may help";
+    }
+    else if (symptom.includes("cold") || symptom.includes("cough")) {
+      reply = "Looks like a cold.\n✔ Warm fluids\n✔ Steam inhalation\n✔ Antihistamines may help";
+    }
+    else if (symptom.includes("headache")) {
+      reply = "For headaches:\n✔ Rest\n✔ Hydration\n✔ Paracetamol may help";
+    }
+    else if (symptom.includes("stomach") || symptom.includes("pain"|| symptom.includes("stomachache"))) {
+      reply = "Stomach discomfort possible.\n✔ Light food\n✔ Antacids may help";
+    }
+    else if (symptom.includes("vomit") || symptom.includes("nausea")) {
+      reply = "Nausea detected.\n✔ Small sips of fluids\n✔ Avoid heavy food";
+    }
+    else if (symptom.includes("allergy") || symptom.includes("rash")) {
+      reply = "Possible allergy.\n✔ Avoid triggers\n✔ Antihistamines may help";
+    }
+    else {
+      reply = "General care recommended.\n✔ Rest\n✔ Hydration\n✔ Basic OTC meds may help";
+    }
+
+    if (parseInt(age) < 12) {
+      reply += "\n⚠ Consult a doctor before giving medicine to children.";
+    }
+
+    if (duration.includes("3") || duration.includes("4") || duration.includes("5") || duration.includes("week")) {
+      reply += "\n⚠ Since it's lasting longer, please see a doctor.";
+    } else {
+      reply += "\n⚠ If symptoms persist, consult a doctor.";
+    }
+
+    botReply(reply);
+    step = 0;
+  }
+}
+
+// Initial message
+window.onload = () => {
+  botReply("Hi! What's your age?");
+};
+</script>
+
+</body>
+</html>
